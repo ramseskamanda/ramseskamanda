@@ -1,0 +1,33 @@
+# Draws today's Golfle card for the README, just after the new hole goes up.
+name: Golfle
+on:
+  schedule:
+    - cron: '2 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: golfle
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ramseskamanda/golfle
+          path: .golfle
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Draw today's card
+        run: node .golfle/tools/card.mjs --out golfle.svg
+      - name: Commit it
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add golfle.svg
+          git diff --cached --quiet && exit 0
+          git commit -m "Golfle: today's hole"
+          git push
